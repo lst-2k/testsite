@@ -1,0 +1,167 @@
+{
+  "updatedAt": "2027-01-01",
+  "settings": {
+    "useTierMultipliers": false
+  },
+  "players": [
+    {
+      "id": "p1",
+      "name": "Alex Turner",
+      "console": "PlayStation",
+      "division": "Premier",
+      "points": 60,
+      "wins": 1,
+      "longestDrive": 318,
+      "puttsPerHole": 1.58,
+      "earnings": 87500
+    },
+    {
+      "id": "p2",
+      "name": "Jordan Lee",
+      "console": "Xbox",
+      "division": "Premier",
+      "points": 60,
+      "wins": 1,
+      "longestDrive": 305,
+      "puttsPerHole": 1.62,
+      "earnings": 87500
+    },
+    {
+      "id": "p3",
+      "name": "Sam Carter",
+      "console": "PlayStation",
+      "division": "Championship",
+      "points": 60,
+      "wins": 1,
+      "longestDrive": 299,
+      "puttsPerHole": 1.7,
+      "earnings": 70000
+    },
+    {
+      "id": "p4",
+      "name": "Chris Davies",
+      "console": "PC",
+      "division": "Championship",
+      "points": 56,
+      "wins": 0,
+      "longestDrive": 292,
+      "puttsPerHole": 1.75,
+      "earnings": 55000
+    },
+    {
+      "id": "p5",
+      "name": "Morgan Brooks",
+      "console": "Xbox",
+      "division": "Challenger",
+      "points": 60,
+      "wins": 1,
+      "longestDrive": 288,
+      "puttsPerHole": 1.8,
+      "earnings": 50000
+    },
+    {
+      "id": "p6",
+      "name": "Taylor Reid",
+      "console": "PlayStation",
+      "division": "Challenger",
+      "points": 56,
+      "wins": 0,
+      "longestDrive": 281,
+      "puttsPerHole": 1.84,
+      "earnings": 40000
+    }
+  ],
+  "weeks": {
+    "1": {
+      "course": "Augusta National",
+      "par": 72,
+      "isMajor": false,
+      "scores": {
+        "p1": {
+          "division": "Premier",
+          "r1": 68,
+          "r2": 70,
+          "r3": 67,
+          "r4": 69,
+          "longestDrive": 318,
+          "puttsPerHole": 1.58,
+          "total": 274,
+          "toPar": -14,
+          "pos": 1,
+          "points": 60,
+          "payout": 87500
+        },
+        "p2": {
+          "division": "Premier",
+          "r1": 69,
+          "r2": 69,
+          "r3": 68,
+          "r4": 68,
+          "longestDrive": 305,
+          "puttsPerHole": 1.62,
+          "total": 274,
+          "toPar": -14,
+          "pos": 1,
+          "points": 60,
+          "payout": 87500
+        },
+        "p3": {
+          "division": "Championship",
+          "r1": 71,
+          "r2": 70,
+          "r3": 72,
+          "r4": 69,
+          "longestDrive": 299,
+          "puttsPerHole": 1.7,
+          "total": 282,
+          "toPar": -6,
+          "pos": 1,
+          "points": 60,
+          "payout": 70000
+        },
+        "p4": {
+          "division": "Championship",
+          "r1": 72,
+          "r2": 71,
+          "r3": 70,
+          "r4": 71,
+          "longestDrive": 292,
+          "puttsPerHole": 1.75,
+          "total": 284,
+          "toPar": -4,
+          "pos": 2,
+          "points": 56,
+          "payout": 55000
+        },
+        "p5": {
+          "division": "Challenger",
+          "r1": 73,
+          "r2": 74,
+          "r3": 72,
+          "r4": 71,
+          "longestDrive": 288,
+          "puttsPerHole": 1.8,
+          "total": 290,
+          "toPar": 2,
+          "pos": 1,
+          "points": 60,
+          "payout": 50000
+        },
+        "p6": {
+          "division": "Challenger",
+          "r1": 75,
+          "r2": 72,
+          "r3": 74,
+          "r4": 73,
+          "longestDrive": 281,
+          "puttsPerHole": 1.84,
+          "total": 294,
+          "toPar": 6,
+          "pos": 2,
+          "points": 56,
+          "payout": 40000
+        }
+      }
+    }
+  }
+}
