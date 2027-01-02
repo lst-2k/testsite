@@ -43,6 +43,7 @@
 	.console-xbox { color: #107c10; }
 	.console-ps { color: #0070d1; }
 	.console-pc { color: #6b7280; }
+	.badge.tbd { background: #e5e7eb; color: #4b5563; }
 
   </style>
 </head>
@@ -115,15 +116,16 @@
 
 
     function divBadge(d) {
-      const key = (d || '').toLowerCase();
-      let cls = '';
-      if (key === 'premier') cls = 'premier';
-      else if (key === 'championship') cls = 'championship';
-      else if (key === 'challenger') cls = 'challenger';
-      else if (key === 'open tour') cls = 'open';
-      else if (key === 'masters tour') cls = 'masters';
-      return `<span class="badge ${cls}">${d || 'TBD'}</span>`;
-    }
+	  if (!d) return '<span class="badge tbd">TBD</span>';
+	  const key = d.toLowerCase();
+	  let cls = '';
+	  if (key === 'premier') cls = 'premier';
+	  else if (key === 'championship') cls = 'championship';
+	  else if (key === 'challenger') cls = 'challenger';
+	  else if (key === 'open tour') cls = 'open';
+	  else if (key === 'masters tour') cls = 'masters';
+	  return `<span class="badge ${cls}">${d}</span>`;
+	}
 
     function scoreClass(diff) {
       if (diff === undefined || diff === null || isNaN(diff)) return '';
