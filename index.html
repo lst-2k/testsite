@@ -39,6 +39,11 @@
     .badge.masters { background: #e0f2fe; color: #075985; }
     .hidden { display: none; }
     .meta { font-size: 0.88rem; color: #555; margin-bottom: 0.75rem; }
+	.console-icon { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; }
+	.console-xbox { color: #107c10; }
+	.console-ps { color: #0070d1; }
+	.console-pc { color: #6b7280; }
+
   </style>
 </head>
 <body>
@@ -95,12 +100,19 @@
     let tourData = null;
 
     function consoleIcon(c) {
-      const val = (c || '').toLowerCase();
-      if (val.includes('ps') || val.includes('play')) return '<i class="fa-brands fa-playstation" title="PlayStation"></i> PS';
-      if (val.includes('xbox')) return '<i class="fa-brands fa-xbox" title="Xbox"></i> Xbox';
-      if (val.includes('pc')) return '<i class="fa-solid fa-desktop" title="PC"></i> PC';
-      return c || '—';
-    }
+	  const val = (c || '').toLowerCase();
+	  if (val.includes('ps') || val.includes('play')) {
+		return '<span class="console-icon console-ps"><i class="fa-brands fa-playstation" title="PlayStation"></i> PS</span>';
+	  }
+	  if (val.includes('xbox')) {
+		return '<span class="console-icon console-xbox"><i class="fa-brands fa-xbox" title="Xbox"></i> Xbox</span>';
+	  }
+	  if (val.includes('pc') || val.includes('steam')) {
+		return '<span class="console-icon console-pc"><i class="fa-brands fa-steam" title="PC / Steam"></i> PC</span>';
+	  }
+	  return c || '—';
+	}
+
 
     function divBadge(d) {
       const key = (d || '').toLowerCase();
