@@ -26,7 +26,15 @@
     th { background: var(--green); color: #fff; padding: 0.65rem 0.6rem; text-align: left; font-size: 0.88rem; }
     td { padding: 0.6rem; border-bottom: 1px solid #e5e7eb; color: #000; font-size: 0.92rem; }
     tr:nth-child(even) td { background: #f9fafb; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .score-under { color: #dc2626 !important; font-weight: 700; }
+    .score-even { color: #15803d !important; font-weight: 700; }
+    .score-over { color: #000000 !important; }
     .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 700; background: #e6f0ea; color: var(--green); }
+    .badge.premier { background: #fef3c7; color: #92400e; }
+    .badge.championship { background: #e0f2fe; color: #075985; }
+    .badge.challenger { background: #f3e8ff; color: #6b21a8; }
     .badge.open { background: #fef3c7; color: #92400e; }
     .badge.masters { background: #e0f2fe; color: #075985; }
     .hidden { display: none; }
@@ -58,11 +66,11 @@
             <th>Player</th>
             <th>Console</th>
             <th>Division</th>
-            <th>Pts</th>
-            <th>Wins</th>
-            <th>Longest Drive (yds)</th>
-            <th>Putts / Hole</th>
-            <th>Virtual Earnings</th>
+            <th class="text-right">Pts</th>
+            <th class="text-center">Wins</th>
+            <th class="text-center">Longest Drive (yds)</th>
+            <th class="text-center">Putts / Hole</th>
+            <th class="text-right">Virtual Earnings</th>
           </tr>
         </thead>
         <tbody id="overall-body"></tbody>
@@ -77,20 +85,7 @@
       <select id="weekSelect" onchange="renderWeek()" style="padding:0.4rem; border-radius:4px; border:1px solid #ccc;"></select>
       <div id="week-info" class="meta" style="margin-top:0.75rem;"></div>
       <table>
-        <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Player</th>
-            <th>Division</th>
-            <th>R1</th><th>R2</th><th>R3</th><th>R4</th>
-            <th>Total</th>
-            <th>To Par</th>
-            <th>LD (yds)</th>
-            <th>Putts/Hole</th>
-            <th>Pts</th>
-            <th>Payout</th>
-          </tr>
-        </thead>
+        <thead id="week-head"></thead>
         <tbody id="week-body"></tbody>
       </table>
     </div>
@@ -108,14 +103,33 @@
     }
 
     function divBadge(d) {
-      const cls = d === 'Open Tour' ? 'open' : (d === 'Masters Tour' ? 'masters' : '');
+      const key = (d || '').toLowerCase();
+      let cls = '';
+      if (key === 'premier') cls = 'premier';
+      else if (key === 'championship') cls = 'championship';
+      else if (key === 'challenger') cls = 'challenger';
+      else if (key === 'open tour') cls = 'open';
+      else if (key === 'masters tour') cls = 'masters';
       return `<span class="badge ${cls}">${d || 'TBD'}</span>`;
+    }
+
+    function scoreClass(diff) {
+      if (diff === undefined || diff === null || isNaN(diff)) return '';
+      if (diff < 0) return 'score-under';
+      if (diff === 0) return 'score-even';
+      return 'score-over';
     }
 
     function fmtToPar(val) {
       if (val === undefined || val === null || isNaN(val)) return '—';
       if (val === 0) return 'E';
       return val > 0 ? `+${val}` : `${val}`;
+    }
+
+    function fmtScore(score, par) {
+      if (score === undefined || score === null || score === '' || isNaN(Number(score))) return '<td>—</td>';
+      const diff = Number(score) - Number(par || 72);
+      return `<td class="${scoreClass(diff)}">${score}</td>`;
     }
 
     function showTab(id, btn) {
@@ -134,7 +148,7 @@
       const multText = tourData.settings?.useTierMultipliers ? 'ON (1.5x / 1.25x / 1.0x)' : 'OFF';
 
       document.getElementById('stat-leaders').innerHTML = `
-        <div class="stat-box"><small>Money Leader</small><div>${moneyLeader ? `${moneyLeader.name} ($${(moneyLeader.earnings||0).toLocaleString()})` : '—'}</div></div>
+        <div class="stat-box"><small>Money Leader</small><div>${moneyLeader && moneyLeader.earnings ? `${moneyLeader.name} ($${moneyLeader.earnings.toLocaleString()})` : '—'}</div></div>
         <div class="stat-box"><small>Longest Drive King</small><div>${ldLeader && ldLeader.longestDrive ? `${ldLeader.name} (${ldLeader.longestDrive} yds)` : '—'}</div></div>
         <div class="stat-box"><small>Putts / Hole Leader</small><div>${pphLeader ? `${pphLeader.name} (${Number(pphLeader.puttsPerHole).toFixed(2)})` : '—'}</div></div>
         <div class="stat-box"><small>Tier Multipliers</small><div>${multText}</div></div>
@@ -149,11 +163,11 @@
           <td><strong>${p.name}</strong></td>
           <td>${consoleIcon(p.console)}</td>
           <td>${divBadge(p.division)}</td>
-          <td><strong>${p.points || 0}</strong></td>
-          <td>${p.wins || 0}</td>
-          <td>${p.longestDrive ? p.longestDrive + ' yds' : '—'}</td>
-          <td>${p.puttsPerHole ? Number(p.puttsPerHole).toFixed(2) : '—'}</td>
-          <td>$${(p.earnings || 0).toLocaleString()}</td>
+          <td class="text-right"><strong>${p.points || 0}</strong></td>
+          <td class="text-center">${p.wins || 0}</td>
+          <td class="text-center">${p.longestDrive ? p.longestDrive + ' yds' : '—'}</td>
+          <td class="text-center">${p.puttsPerHole ? Number(p.puttsPerHole).toFixed(2) : '—'}</td>
+          <td class="text-right">$${(p.earnings || 0).toLocaleString()}</td>
         </tr>
       `).join('');
     }
@@ -168,18 +182,29 @@
           <div class="card">
             <h2>${divBadge(div)} ${div}</h2>
             <table>
-              <thead><tr><th>Pos</th><th>Player</th><th>Console</th><th>Pts</th><th>Wins</th><th>LD (yds)</th><th>Putts / Hole</th><th>Earnings</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Player</th>
+                  <th>Console</th>
+                  <th class="text-right">Pts</th>
+                  <th class="text-center">Wins</th>
+                  <th class="text-center">Longest Drive (yds)</th>
+                  <th class="text-center">Putts / Hole</th>
+                  <th class="text-right">Earnings</th>
+                </tr>
+              </thead>
               <tbody>
                 ${list.map((p, i) => `
                   <tr>
                     <td><strong>${i + 1}</strong></td>
                     <td>${p.name}</td>
                     <td>${consoleIcon(p.console)}</td>
-                    <td><strong>${p.points || 0}</strong></td>
-                    <td>${p.wins || 0}</td>
-                    <td>${p.longestDrive ? p.longestDrive + ' yds' : '—'}</td>
-                    <td>${p.puttsPerHole ? Number(p.puttsPerHole).toFixed(2) : '—'}</td>
-                    <td>$${(p.earnings || 0).toLocaleString()}</td>
+                    <td class="text-right"><strong>${p.points || 0}</strong></td>
+                    <td class="text-center">${p.wins || 0}</td>
+                    <td class="text-center">${p.longestDrive ? p.longestDrive + ' yds' : '—'}</td>
+                    <td class="text-center">${p.puttsPerHole ? Number(p.puttsPerHole).toFixed(2) : '—'}</td>
+                    <td class="text-right">$${(p.earnings || 0).toLocaleString()}</td>
                   </tr>`).join('')}
               </tbody>
             </table>
@@ -190,36 +215,114 @@
     function populateWeeks() {
       const sel = document.getElementById('weekSelect');
       const keys = Object.keys(tourData.weeks || {}).map(Number).sort((a, b) => a - b);
-      sel.innerHTML = keys.length ? keys.map(k => `<option value="${k}">Week ${k}${tourData.weeks[k].isMajor ? ' ★ MAJOR' : ''}</option>`).join('') : '<option value="">No weeks yet</option>';
+      sel.innerHTML = keys.length ? keys.map(k => {
+        if (k === 0) return `<option value="0">Pre-Season Qualifier (Tier Seeding)</option>`;
+        return `<option value="${k}">Week ${k}${tourData.weeks[k].isMajor ? ' ★ MAJOR' : ''}</option>`;
+      }).join('') : '<option value="">No weeks yet</option>';
       if (keys.length) {
         sel.value = keys[keys.length - 1];
         renderWeek();
       }
     }
 
+    function getQualifierTier(index, total) {
+      const base = Math.floor(total / 3);
+      const rem = total % 3;
+      const premEnd = base;
+      const champEnd = base + base + (rem >= 1 ? 1 : 0);
+      if (index < premEnd) return 'Premier';
+      if (index < champEnd) return 'Championship';
+      return 'Challenger';
+    }
+
     function renderWeek() {
-      const wk = document.getElementById('weekSelect').value;
+      const wk = Number(document.getElementById('weekSelect').value);
       const w = tourData.weeks?.[wk];
       if (!w) return;
-      document.getElementById('week-info').innerHTML = `<strong>Course:</strong> ${w.course || 'TBD'} &nbsp;|&nbsp; <strong>Par (4 Rds):</strong> ${w.par ? w.par * 4 : '—'} (Par ${w.par || '—'}/rd) ${w.isMajor ? '&nbsp;|&nbsp; <span class="badge open">MAJOR (2x Pts & Payout)</span>' : ''}`;
+      const parRd = Number(w.par) || 72;
+      const parTotal = parRd * 4;
+      const isQual = wk === 0;
+
+      if (isQual) {
+        document.getElementById('week-info').innerHTML = `<strong>Pre-Season Qualifier</strong> &nbsp;|&nbsp; <strong>Course:</strong> ${w.course || 'TBD'} &nbsp;|&nbsp; <strong>Par (4 Rds):</strong> ${parTotal} (Par ${parRd}/rd) &nbsp;|&nbsp; <span class="badge">Seeding Only • No Pts/Stats/Earnings</span>`;
+        document.getElementById('week-head').innerHTML = `
+          <tr>
+            <th>Pos</th>
+            <th>Player</th>
+            <th>Console</th>
+            <th>R1</th><th>R2</th><th>R3</th><th>R4</th>
+            <th>Total</th>
+            <th class="text-center">To Par</th>
+            <th class="text-center">Projected Tier</th>
+          </tr>`;
+
+        const rows = Object.entries(w.scores || {}).map(([pid, s]) => {
+          const p = tourData.players.find(x => x.id === pid) || { name: 'Unknown', console: '—' };
+          return { p, s };
+        }).sort((a, b) => (a.s.total ?? 9999) - (b.s.total ?? 9999));
+
+        const completedCount = rows.filter(r => r.s.total !== null && r.s.total !== undefined).length;
+        let compIdx = 0;
+
+        document.getElementById('week-body').innerHTML = rows.map(({ p, s }, i) => {
+          const totalDiff = (s.toPar !== undefined && s.toPar !== null) ? s.toPar : (s.total !== undefined && s.total !== null ? s.total - parTotal : null);
+          const tier = s.qualTier || (s.total !== null && s.total !== undefined ? getQualifierTier(compIdx++, completedCount) : null);
+          return `
+            <tr>
+              <td><strong>${i + 1}</strong></td>
+              <td><strong>${p.name}</strong></td>
+              <td>${consoleIcon(p.console)}</td>
+              ${fmtScore(s.r1, parRd)}
+              ${fmtScore(s.r2, parRd)}
+              ${fmtScore(s.r3, parRd)}
+              ${fmtScore(s.r4, parRd)}
+              <td class="${scoreClass(totalDiff)}"><strong>${s.total ?? '—'}</strong></td>
+              <td class="text-center ${scoreClass(totalDiff)}">${fmtToPar(totalDiff)}</td>
+              <td class="text-center">${tier ? divBadge(tier) : '—'}</td>
+            </tr>`;
+        }).join('');
+        return;
+      }
+
+      document.getElementById('week-info').innerHTML = `<strong>Course:</strong> ${w.course || 'TBD'} &nbsp;|&nbsp; <strong>Par (4 Rds):</strong> ${parTotal} (Par ${parRd}/rd) ${w.isMajor ? '&nbsp;|&nbsp; <span class="badge open">MAJOR (2x Pts & Payout)</span>' : ''}`;
+      document.getElementById('week-head').innerHTML = `
+        <tr>
+          <th>Pos</th>
+          <th>Player</th>
+          <th>Division</th>
+          <th>R1</th><th>R2</th><th>R3</th><th>R4</th>
+          <th>Total</th>
+          <th class="text-center">To Par</th>
+          <th class="text-center">LD (yds)</th>
+          <th class="text-center">Putts / Hole</th>
+          <th class="text-right">Pts</th>
+          <th class="text-right">Payout</th>
+        </tr>`;
+
       const rows = Object.entries(w.scores || {}).map(([pid, s]) => {
         const p = tourData.players.find(x => x.id === pid) || { name: 'Unknown', division: '—' };
         return { p, s };
-      }).sort((a, b) => (a.s.division || '').localeCompare(b.s.division || '') || (a.s.total ?? 9999) - (b.s.total ?? 9999));
+      }).sort((a, b) => (a.s.total ?? 9999) - (b.s.total ?? 9999));
 
-      document.getElementById('week-body').innerHTML = rows.map(({ p, s }, i) => `
+      document.getElementById('week-body').innerHTML = rows.map(({ p, s }, i) => {
+        const totalDiff = (s.toPar !== undefined && s.toPar !== null) ? s.toPar : (s.total !== undefined && s.total !== null ? s.total - parTotal : null);
+        return `
         <tr>
-          <td>${s.pos || i + 1}</td>
+          <td><strong>${i + 1}</strong></td>
           <td><strong>${p.name}</strong></td>
           <td>${divBadge(s.division || p.division)}</td>
-          <td>${s.r1 ?? '—'}</td><td>${s.r2 ?? '—'}</td><td>${s.r3 ?? '—'}</td><td>${s.r4 ?? '—'}</td>
-          <td><strong>${s.total ?? '—'}</strong></td>
-          <td>${fmtToPar(s.toPar)}</td>
-          <td>${s.longestDrive ? s.longestDrive + ' yds' : '—'}</td>
-          <td>${s.puttsPerHole !== undefined && s.puttsPerHole !== '' ? Number(s.puttsPerHole).toFixed(2) : '—'}</td>
-          <td><strong>${s.points ?? 0}</strong></td>
-          <td>$${(s.payout || 0).toLocaleString()}</td>
-        </tr>`).join('');
+          ${fmtScore(s.r1, parRd)}
+          ${fmtScore(s.r2, parRd)}
+          ${fmtScore(s.r3, parRd)}
+          ${fmtScore(s.r4, parRd)}
+          <td class="${scoreClass(totalDiff)}"><strong>${s.total ?? '—'}</strong></td>
+          <td class="text-center ${scoreClass(totalDiff)}">${fmtToPar(totalDiff)}</td>
+          <td class="text-center">${s.longestDrive ? s.longestDrive + ' yds' : '—'}</td>
+          <td class="text-center">${s.puttsPerHole !== undefined && s.puttsPerHole !== '' ? Number(s.puttsPerHole).toFixed(2) : '—'}</td>
+          <td class="text-right"><strong>${s.points ?? 0}</strong></td>
+          <td class="text-right">$${(s.payout || 0).toLocaleString()}</td>
+        </tr>`;
+      }).join('');
     }
 
     async function loadTourData() {
